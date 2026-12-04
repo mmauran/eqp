@@ -237,6 +237,11 @@ foreach (['admin' => $admin, 'store' => $store, 'biomed' => $biomed, 'ward' => $
     check("every page is safe for $role " . implode('; ', $bad), $bad === []);
 }
 
+// regression: scripts in <body> get re-run by htmx page swaps and break the menus
+$html = get($admin, '/')->body;
+check('no scripts inside <body>', !str_contains(substr($html, strpos($html, '<body')), '<script'));
+check('htmx keeps no page snapshots in the browser', str_contains($html, '"historyCacheSize":0'));
+
 array_map('unlink', glob($file . '*') ?: []);
 echo "\n$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);

@@ -3,12 +3,15 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="htmx-config" content='{"allowEval":false,"includeIndicatorStyles":false}'>
+    <meta name="htmx-config" content='{"allowEval":false,"includeIndicatorStyles":false,"historyCacheSize":0,"refreshOnHistoryMiss":true}'>
     <title>{% block title %}Equipment{% endblock %} · Equipment Inventory</title>
     <meta name="color-scheme" content="light dark">
     <script src="{{ base }}/assets/theme.js"></script>
     <link rel="stylesheet" href="{{ base }}/assets/bootstrap.min.css">
     <link rel="stylesheet" href="{{ base }}/assets/app.css">
+    {# In <head>: scripts inside <body> are run again when htmx swaps a page in, which doubles Bootstrap's click handlers. #}
+    <script src="{{ base }}/assets/bootstrap.bundle.min.js" defer></script>
+    <script src="{{ base }}/assets/htmx.min.js" defer></script>
 </head>
 <body>
 {% if user %}
@@ -52,7 +55,5 @@
     {% if flash %}<div class="alert alert-info" role="status">{{ flash }}</div>{% endif %}
     {% block content %}{% endblock %}
 </main>
-<script src="{{ base }}/assets/bootstrap.bundle.min.js"></script>
-<script src="{{ base }}/assets/htmx.min.js"></script>
 </body>
 </html>
