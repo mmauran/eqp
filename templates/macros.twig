@@ -1,0 +1,24 @@
+{% macro input(name, label, value, errors, type = 'text', attrs = '') %}
+<div class="mb-3">
+    <label class="form-label" for="{{ name }}">{{ label }}</label>
+    <input class="form-control{{ errors[name] is defined ? ' is-invalid' }}" type="{{ type }}" id="{{ name }}" name="{{ name }}" value="{{ value }}" {{ attrs|raw }}>
+    {% if errors[name] is defined %}<div class="invalid-feedback">{{ errors[name] }}</div>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro select(name, label, options, value, errors, placeholder = 'Choose…') %}
+<div class="mb-3">
+    <label class="form-label" for="{{ name }}">{{ label }}</label>
+    <select class="form-select{{ errors[name] is defined ? ' is-invalid' }}" id="{{ name }}" name="{{ name }}">
+        <option value="">{{ placeholder }}</option>
+        {% for key, text in options %}<option value="{{ key }}"{{ key ~ '' == value ~ '' ? ' selected' }}>{{ text }}</option>{% endfor %}
+    </select>
+    {% if errors[name] is defined %}<div class="invalid-feedback">{{ errors[name] }}</div>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro due(state) %}{% if state == 'overdue' %}<span class="badge text-bg-danger">Overdue</span>{% elseif state == 'due' %}<span class="badge text-bg-warning">Due soon</span>{% endif %}{% endmacro %}
+
+{% macro contract(state, label) %}<span class="badge text-bg-{{ {expired: 'danger', expiring: 'warning', active: 'success', closed: 'secondary'}[state] }}">{{ label }}</span>{% endmacro %}
+
+{% macro badge(status, label) %}<span class="badge text-bg-{{ {in_service: 'success', under_repair: 'warning', out_of_service: 'danger', retired: 'secondary'}[status] }}">{{ label }}</span>{% endmacro %}

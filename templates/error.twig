@@ -1,0 +1,6 @@
+{% extends 'layout.twig' %}
+{% block title %}Error {{ status }}{% endblock %}
+{% block content %}
+<h1 class="h4">{{ message }}</h1>
+<a class="btn btn-outline-secondary" href="{{ base }}/">Back to start</a>
+{% endblock %}

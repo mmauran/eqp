@@ -1,0 +1,67 @@
+{% extends 'layout.twig' %}
+{% block title %}{{ part.name }}{% endblock %}
+{% block content %}
+<a href="{{ base }}/parts">← Spare parts</a>
+<div class="d-flex justify-content-between align-items-start gap-2 my-2">
+    <h1 class="h4 mb-0">{{ part.name }}
+        {% if not part.active %}<span class="badge text-bg-secondary">Discontinued</span>
+        {% elseif part.quantity < part.min_quantity %}<span class="badge text-bg-warning">Low stock</span>{% endif %}
+    </h1>
+    {% if can('parts.manage') %}<a class="btn btn-outline-secondary" href="{{ base }}/parts/{{ part.id }}/edit">Edit</a>{% endif %}
+</div>
+<div class="card card-body mb-3">
+    <dl class="row mb-0">
+        <dt class="col-sm-3">In stock</dt><dd class="col-sm-9 fs-4">{{ part.quantity }}</dd>
+        <dt class="col-sm-3">Minimum</dt><dd class="col-sm-9">{{ part.min_quantity }}</dd>
+        <dt class="col-sm-3">Part number</dt><dd class="col-sm-9">{{ part.part_number }}</dd>
+        <dt class="col-sm-3">Location</dt><dd class="col-sm-9">{{ part.location ?: '—' }}</dd>
+        <dt class="col-sm-3">Compatible with</dt><dd class="col-sm-9">{% for m in models %}<div>{{ m.make }} {{ m.model }}</div>{% else %}Not listed{% endfor %}</dd>
+    </dl>
+</div>
+
+<div class="row g-3 mb-3">
+    {% set forms = [] %}
+    {% if can('parts.manage') %}{% set forms = ['receipt', 'issue'] %}{% endif %}
+    {% if can('parts.use') %}{% set forms = forms|merge(['use']) %}{% endif %}
+    {% if can('parts.manage') %}{% set forms = forms|merge(['adjustment']) %}{% endif %}
+    {% set titles = {receipt: 'Receive stock', issue: 'Issue to a ward', use: 'Record use on equipment', adjustment: 'Adjust after a count'} %}
+    {% for type in forms %}
+    <div class="col-md-6">
+        <form method="post" action="{{ base }}/parts/{{ part.id }}/{{ type }}" class="card card-body h-100">
+            <input type="hidden" name="_csrf" value="{{ csrf }}">
+            <h2 class="h6">{{ titles[type] }}</h2>
+            {% if type == 'issue' %}
+            <select class="form-select mb-2" name="ward_id" aria-label="Ward" required><option value="">Choose ward…</option>
+                {% for w in wards %}<option value="{{ w.id }}">{{ w.name }}</option>{% endfor %}
+            </select>
+            {% elseif type == 'use' %}
+            <select class="form-select mb-2" name="equipment_id" aria-label="Equipment" required><option value="">Choose equipment…</option>
+                {% for e in equipment %}<option value="{{ e.id }}">{{ e.asset_number }} · {{ e.name }} ({{ e.ward }})</option>{% endfor %}
+            </select>
+            {% endif %}
+            <input class="form-control mb-2" type="number" name="quantity" min="{{ type == 'adjustment' ? 0 : 1 }}" inputmode="numeric" required
+                   placeholder="{{ type == 'adjustment' ? 'Counted stock' : 'Quantity' }}" aria-label="{{ type == 'adjustment' ? 'Counted stock' : 'Quantity' }}">
+            <input class="form-control mb-2" name="note" maxlength="500"{{ type == 'adjustment' ? ' required' }}
+                   placeholder="{{ type == 'adjustment' ? 'Reason' : 'Note (optional)' }}" aria-label="Note">
+            <button class="btn btn-primary mt-auto">{{ titles[type] }}</button>
+        </form>
+    </div>
+    {% endfor %}
+</div>
+
+{% if can('parts.use') %}
+<h2 class="h5">Stock movements</h2>
+<ul class="list-group">
+    {% for m in movements %}
+    <li class="list-group-item">
+        <div><strong>{{ types[m.type] }} {{ m.change > 0 ? '+' }}{{ m.change }}</strong> → {{ m.balance }}
+            {% if m.ward %} · to {{ m.ward }}{% endif %}{% if m.asset_number %} · on {{ m.asset_number }} {{ m.equipment_name }}{% endif %}</div>
+        {% if m.note %}<div>{{ m.note }}</div>{% endif %}
+        <div class="small text-body-secondary">{{ m.created_at|localtime }} · {{ m.user_name }}</div>
+    </li>
+    {% else %}
+    <li class="list-group-item text-body-secondary">No movements yet.</li>
+    {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

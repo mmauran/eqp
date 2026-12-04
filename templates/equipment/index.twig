@@ -1,0 +1,77 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as ui %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h4 mb-0">Equipment</h1>
+    {% if can('equipment.manage') %}<a class="btn btn-primary" href="{{ base }}/equipment/new">Add equipment</a>{% endif %}
+</div>
+
+{% if can('maintenance.manage') %}
+{% set n = due_counts() %}
+{% if n.overdue or n.due %}
+<div class="alert alert-{{ n.overdue ? 'danger' : 'warning' }} d-flex flex-wrap justify-content-between align-items-center gap-2" role="status">
+    <span>Maintenance: {{ n.overdue }} overdue, {{ n.due }} due soon.</span>
+    <a class="btn btn-sm btn-outline-secondary" href="{{ base }}/maintenance">Show</a>
+</div>
+{% endif %}
+{% endif %}
+
+{% if can('contracts.manage') %}
+{% set expiry = contract_counts() %}
+{% if expiry.expired or expiry.expiring %}
+<div class="alert alert-{{ expiry.expired ? 'danger' : 'warning' }} d-flex flex-wrap justify-content-between align-items-center gap-2" role="status">
+    <span>Contracts: {{ expiry.expired }} expired, {{ expiry.expiring }} expiring soon.</span>
+    <a class="btn btn-sm btn-outline-secondary" href="{{ base }}/contracts">Show</a>
+</div>
+{% endif %}
+{% endif %}
+
+<form method="get" action="{{ base }}/" class="row g-2 mb-3"
+      hx-get="{{ base }}/" hx-target="#results" hx-select="#results" hx-swap="outerHTML" hx-push-url="true"
+      hx-trigger="change, input changed delay:400ms from:#q, submit">
+    <div class="col-12 col-md-4">
+        <input class="form-control" type="search" id="q" name="q" value="{{ filters.q }}" placeholder="Serial, asset number or name" aria-label="Search">
+    </div>
+    {% if user.role != 'ward' %}
+    <div class="col-12 col-sm-4 col-md">
+        <select class="form-select" name="ward" aria-label="Ward"><option value="">All wards</option>
+            {% for w in wards %}<option value="{{ w.id }}"{{ filters.ward == w.id ~ '' ? ' selected' }}>{{ w.name }}</option>{% endfor %}
+        </select>
+    </div>
+    {% endif %}
+    <div class="col-12 col-sm-4 col-md">
+        <select class="form-select" name="category" aria-label="Category"><option value="">All categories</option>
+            {% for c in categories %}<option value="{{ c.id }}"{{ filters.category == c.id ~ '' ? ' selected' }}>{{ c.name }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="col-12 col-sm-4 col-md">
+        <select class="form-select" name="status" aria-label="Status"><option value="">All statuses</option>
+            {% for key, text in statuses %}<option value="{{ key }}"{{ filters.status == key ? ' selected' }}>{{ text }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-outline-secondary">Search</button></div>
+</form>
+
+<div id="results">
+    <p class="small text-body-secondary">{{ total }} item{{ total == 1 ? '' : 's' }}</p>
+    <div class="list-group mb-3">
+        {% for item in items %}
+        <a class="list-group-item list-group-item-action py-3" href="{{ base }}/equipment/{{ item.id }}">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <strong class="me-auto">{{ item.name }}</strong> {{ ui.due(item.due_state) }} {{ ui.badge(item.status, statuses[item.status]) }}
+            </div>
+            <div class="small text-body-secondary">{{ item.asset_number }}{% if item.serial_number %} · S/N {{ item.serial_number }}{% endif %} · {{ item.ward }} · {{ item.category }}</div>
+        </a>
+        {% else %}
+        <div class="list-group-item text-body-secondary">No equipment found.</div>
+        {% endfor %}
+    </div>
+    {% if pages > 1 %}
+    <nav class="d-flex align-items-center gap-2" aria-label="Pages">
+        {% if page > 1 %}<a class="btn btn-outline-secondary" href="{{ base }}/?{{ query }}&page={{ page - 1 }}">Previous</a>{% endif %}
+        <span>Page {{ page }} of {{ pages }}</span>
+        {% if page < pages %}<a class="btn btn-outline-secondary" href="{{ base }}/?{{ query }}&page={{ page + 1 }}">Next</a>{% endif %}
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

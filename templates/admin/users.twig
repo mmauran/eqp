@@ -1,0 +1,16 @@
+{% extends 'layout.twig' %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">Users</h1>
+    <a class="btn btn-primary" href="{{ base }}/users/new">Add user</a>
+</div>
+<div class="list-group">
+    {% for u in users %}
+    <a class="list-group-item list-group-item-action py-3" href="{{ base }}/users/{{ u.id }}">
+        <strong>{{ u.name }}</strong> {% if not u.active %}<span class="badge text-bg-secondary">Deactivated</span>{% endif %}
+        <div class="small text-body-secondary">{{ u.username }} · {{ roles[u.role] }}{% if u.ward %} · {{ u.ward }}{% endif %}</div>
+    </a>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends 'layout.twig' %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h1 class="h4">Settings</h1>
+<form method="post" action="{{ base }}/settings/reminders" class="card card-body mb-3 col-md-6">
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    <h2 class="h6">Reminders (days ahead)</h2>
+    <label class="form-label" for="reminder_days">Maintenance and calibration</label>
+    <input class="form-control mb-3" type="number" id="reminder_days" name="reminder_days" min="1" max="180" value="{{ reminder_days }}" required>
+    <label class="form-label" for="contract_reminder_days">Warranty and service contract expiry</label>
+    <input class="form-control mb-3" type="number" id="contract_reminder_days" name="contract_reminder_days" min="1" max="365" value="{{ contract_reminder_days }}" required>
+    <button class="btn btn-primary">Save</button>
+</form>
+<div class="row g-3">
+    {% for table, group in groups %}
+    <section class="col-md-6">
+        <h2 class="h5">{{ group.title }}</h2>
+        {% for row in group.rows %}
+        <form method="post" action="{{ base }}/settings/{{ table }}" class="input-group mb-2">
+            <input type="hidden" name="_csrf" value="{{ csrf }}">
+            <input type="hidden" name="id" value="{{ row.id }}">
+            <input class="form-control" name="name" value="{{ row.name }}" maxlength="80" required aria-label="Name">
+            <button class="btn btn-outline-secondary">Rename</button>
+        </form>
+        {% endfor %}
+        <form method="post" action="{{ base }}/settings/{{ table }}" class="input-group">
+            <input type="hidden" name="_csrf" value="{{ csrf }}">
+            <input class="form-control" name="name" maxlength="80" required placeholder="New name" aria-label="New name">
+            <button class="btn btn-primary">Add</button>
+        </form>
+    </section>
+    {% endfor %}
+</div>
+{% endblock %}

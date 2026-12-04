@@ -1,0 +1,43 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as ui %}
+{% block title %}{{ contract.vendor }}{% endblock %}
+{% block content %}
+<a href="{{ base }}/contracts">← Contracts</a>
+<div class="d-flex justify-content-between align-items-start gap-2 my-2">
+    <h1 class="h4 mb-0">{{ contract.vendor }} {{ ui.contract(contract.state, states[contract.state]) }}</h1>
+    {% if can('contracts.manage') %}<a class="btn btn-outline-secondary" href="{{ base }}/contracts/{{ contract.id }}/edit">Edit</a>{% endif %}
+</div>
+<div class="card card-body mb-3">
+    <dl class="row mb-0">
+        {% for label, value in {'Type': types[contract.type], 'Contract number': contract.reference, 'Start date': contract.start_date|day, 'Expiry date': contract.expiry_date|day,
+            'Cost': contract.cost_cents is null ? '' : (contract.cost_cents / 100)|number_format(2), 'Notes': contract.notes} %}
+        <dt class="col-sm-3">{{ label }}</dt><dd class="col-sm-9" style="white-space: pre-line">{{ value is same as('') ? '—' : value }}</dd>
+        {% endfor %}
+    </dl>
+</div>
+<h2 class="h5">Equipment covered</h2>
+<ul class="list-group mb-3">
+    {% for e in covered %}
+    <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+        <a class="me-auto" href="{{ base }}/equipment/{{ e.id }}">{{ e.name }} <span class="small">{{ e.asset_number }} · {{ e.ward }}</span></a>
+        {% if can('contracts.manage') %}
+        <form method="post" action="{{ base }}/contracts/{{ contract.id }}/remove">
+            <input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="equipment_id" value="{{ e.id }}">
+            <button class="btn btn-sm btn-outline-danger">Remove</button>
+        </form>
+        {% endif %}
+    </li>
+    {% else %}
+    <li class="list-group-item text-body-secondary">No equipment linked yet.</li>
+    {% endfor %}
+</ul>
+{% if can('contracts.manage') and others %}
+<form method="post" action="{{ base }}/contracts/{{ contract.id }}/add" class="row g-2">
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    <div class="col-12 col-sm"><select class="form-select" name="equipment_id" aria-label="Equipment to add" required><option value="">Choose equipment…</option>
+        {% for e in others %}<option value="{{ e.id }}">{{ e.asset_number }} · {{ e.name }}</option>{% endfor %}
+    </select></div>
+    <div class="col-auto"><button class="btn btn-primary">Add equipment</button></div>
+</form>
+{% endif %}
+{% endblock %}

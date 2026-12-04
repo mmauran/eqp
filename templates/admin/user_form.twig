@@ -1,0 +1,29 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as ui %}
+{% block title %}{{ account ? 'Edit user' : 'Add user' }}{% endblock %}
+{% block content %}
+<h1 class="h4">{{ account ? 'Edit user' : 'Add user' }}</h1>
+<form method="post" action="{{ base }}/users/{{ account ? account.id : 'new' }}" class="card card-body col-md-8" novalidate>
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    {{ ui.input('name', 'Name', values.name, errors) }}
+    {{ ui.input('username', 'Username', values.username, errors, 'text', 'autocomplete="off" autocapitalize="none"') }}
+    {{ ui.input('email', 'Email (optional)', values.email, errors, 'email', 'autocomplete="off"') }}
+    {{ ui.select('role', 'Role', roles, values.role, errors) }}
+    <div class="mb-3">
+        <label class="form-label" for="ward_id">Ward (ward staff only)</label>
+        <select class="form-select{{ errors.ward_id is defined ? ' is-invalid' }}" id="ward_id" name="ward_id">
+            <option value="">—</option>
+            {% for w in wards %}<option value="{{ w.id }}"{{ values.ward_id == w.id ? ' selected' }}>{{ w.name }}</option>{% endfor %}
+        </select>
+        {% if errors.ward_id is defined %}<div class="invalid-feedback">{{ errors.ward_id }}</div>{% endif %}
+    </div>
+    {{ ui.input('password', account ? 'New password (leave blank to keep)' : 'Password (10 characters or more)', '', errors, 'password', 'autocomplete="new-password"') }}
+    {% if account %}
+    <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" id="active" name="active" value="1"{{ values.active ? ' checked' }}>
+        <label class="form-check-label" for="active">Account is active</label>
+    </div>
+    {% endif %}
+    <div class="d-flex gap-2"><button class="btn btn-primary">Save</button><a class="btn btn-outline-secondary" href="{{ base }}/users">Cancel</a></div>
+</form>
+{% endblock %}

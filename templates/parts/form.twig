@@ -1,0 +1,34 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as ui %}
+{% block title %}{{ part ? 'Edit part' : 'Add part' }}{% endblock %}
+{% block content %}
+<h1 class="h4">{{ part ? 'Edit part' : 'Add part' }}</h1>
+<form method="post" action="{{ base }}/parts/{{ part ? part.id ~ '/edit' : 'new' }}" class="card card-body" novalidate>
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    <div class="row">
+        <div class="col-md-6">{{ ui.input('name', 'Name', values.name|default(''), errors) }}</div>
+        <div class="col-md-6">{{ ui.input('part_number', 'Part number', values.part_number|default(''), errors) }}</div>
+        <div class="col-md-6">{{ ui.input('location', 'Store location (optional)', values.location|default(''), errors) }}</div>
+        <div class="col-md-6">{{ ui.input('min_quantity', 'Minimum stock', values.min_quantity, errors, 'number', 'min="0" inputmode="numeric"') }}</div>
+        {% if not part %}<div class="col-md-6">{{ ui.input('opening', 'Opening stock', values.opening|default('0'), errors, 'number', 'min="0" inputmode="numeric"') }}</div>{% endif %}
+    </div>
+    <fieldset class="mb-3">
+        <legend class="fs-6">Compatible equipment models</legend>
+        {% for m in models %}
+        <div class="form-check py-1">
+            <input class="form-check-input" type="checkbox" name="models[]" value="{{ m.key }}" id="m{{ loop.index }}"{{ m.key in selected ? ' checked' }}>
+            <label class="form-check-label d-block" for="m{{ loop.index }}">{{ m.label }}</label>
+        </div>
+        {% else %}
+        <div class="small text-body-secondary">No models yet. Add equipment with a model name first.</div>
+        {% endfor %}
+    </fieldset>
+    {% if part %}
+    <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" id="active" name="active" value="1"{{ values.active ? ' checked' }}>
+        <label class="form-check-label" for="active">In use (untick if discontinued)</label>
+    </div>
+    {% endif %}
+    <div class="d-flex gap-2"><button class="btn btn-primary">Save</button><a class="btn btn-outline-secondary" href="{{ base }}/parts{{ part ? '/' ~ part.id }}">Cancel</a></div>
+</form>
+{% endblock %}

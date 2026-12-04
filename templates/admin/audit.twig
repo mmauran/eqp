@@ -1,0 +1,20 @@
+{% extends 'layout.twig' %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<h1 class="h4">Audit log</h1>
+<ul class="list-group mb-3">
+    {% for r in rows %}
+    <li class="list-group-item">
+        <div><strong>{{ r.user_name ?: 'System' }}</strong> · {{ r.action|replace({'_': ' '}) }} · {{ r.entity }}{% if r.entity_id %} #{{ r.entity_id }}{% endif %}</div>
+        {% for field, pair in r.changes %}<div class="small">{{ field }}: {{ pair[0] ?? '—' }} → {{ pair[1] ?? '—' }}</div>{% endfor %}
+        <div class="small text-body-secondary">{{ r.created_at|localtime }}</div>
+    </li>
+    {% else %}
+    <li class="list-group-item">Nothing logged yet.</li>
+    {% endfor %}
+</ul>
+<div class="d-flex gap-2">
+    {% if page > 1 %}<a class="btn btn-outline-secondary" href="{{ base }}/audit?page={{ page - 1 }}">Newer</a>{% endif %}
+    {% if more %}<a class="btn btn-outline-secondary" href="{{ base }}/audit?page={{ page + 1 }}">Older</a>{% endif %}
+</div>
+{% endblock %}

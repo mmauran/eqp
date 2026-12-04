@@ -1,0 +1,38 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as ui %}
+{% block title %}Record work{% endblock %}
+{% block content %}
+<a href="{{ base }}/equipment/{{ item.id }}">← {{ item.name }}</a>
+<h1 class="h4 my-2">Record work · {{ item.asset_number }}</h1>
+<form method="post" action="{{ base }}/equipment/{{ item.id }}/maintenance" class="card card-body" novalidate>
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    <div class="row">
+        <div class="col-md-6">{{ ui.select('type', 'Type', types, values.type|default(''), errors) }}</div>
+        <div class="col-md-6">{{ ui.input('done_on', 'Date done', values.done_on|default(''), errors, 'date') }}</div>
+        <div class="col-md-6">{{ ui.input('performed_by', 'Done by', values.performed_by|default(''), errors) }}</div>
+        <div class="col-md-6">{{ ui.select('result', 'Result', results, values.result|default(''), errors) }}</div>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="work">Work done</label>
+        <textarea class="form-control{{ errors.work is defined ? ' is-invalid' }}" id="work" name="work" rows="4" maxlength="2000">{{ values.work|default('') }}</textarea>
+        {% if errors.work is defined %}<div class="invalid-feedback">{{ errors.work }}</div>{% endif %}
+    </div>
+    <fieldset class="mb-3">
+        <legend class="fs-6">Parts used (taken out of stock)</legend>
+        {% if errors.parts is defined %}<div class="alert alert-danger">{{ errors.parts }}</div>{% endif %}
+        {% for i in rows %}
+        <div class="row g-2 mb-2">
+            <div class="col-8">
+                <select class="form-select" name="parts[{{ i }}][id]" aria-label="Part {{ i + 1 }}">
+                    <option value="">—</option>
+                    {% for p in parts %}<option value="{{ p.id }}"{{ values.parts[i].id|default('') == p.id ~ '' ? ' selected' }}>{{ p.name }} ({{ p.quantity }} in stock)</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-4"><input class="form-control" type="number" min="1" inputmode="numeric" name="parts[{{ i }}][quantity]" value="{{ values.parts[i].quantity|default('') }}" placeholder="Qty" aria-label="Quantity {{ i + 1 }}"></div>
+        </div>
+        {% endfor %}
+    </fieldset>
+    {{ ui.input('next_due', 'Next due (blank: date done + interval)', values.next_due|default(''), errors, 'date') }}
+    <div class="d-flex gap-2"><button class="btn btn-primary">Save record</button><a class="btn btn-outline-secondary" href="{{ base }}/equipment/{{ item.id }}">Cancel</a></div>
+</form>
+{% endblock %}

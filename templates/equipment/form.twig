@@ -1,0 +1,47 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as ui %}
+{% block title %}{{ item ? 'Edit equipment' : 'Add equipment' }}{% endblock %}
+{% block content %}
+<h1 class="h4">{{ item ? 'Edit equipment' : 'Add equipment' }}</h1>
+{% if not wards or not categories %}
+<div class="alert alert-warning">An admin needs to add at least one ward and one category under Settings first.</div>
+{% endif %}
+<form method="post" action="{{ base }}/equipment/{{ item ? item.id ~ '/edit' : 'new' }}" class="card card-body" novalidate>
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    <div class="row">
+        <div class="col-md-6">{{ ui.input('name', 'Name', values.name|default(''), errors) }}</div>
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label class="form-label" for="category_id">Category</label>
+                <select class="form-select{{ errors.category_id is defined ? ' is-invalid' }}" id="category_id" name="category_id">
+                    <option value="">Choose…</option>
+                    {% for c in categories %}<option value="{{ c.id }}"{{ values.category_id|default(0) == c.id ? ' selected' }}>{{ c.name }}</option>{% endfor %}
+                </select>
+                {% if errors.category_id is defined %}<div class="invalid-feedback">{{ errors.category_id }}</div>{% endif %}
+            </div>
+        </div>
+        <div class="col-md-6">{{ ui.input('make', 'Make', values.make|default(''), errors) }}</div>
+        <div class="col-md-6">{{ ui.input('model', 'Model', values.model|default(''), errors) }}</div>
+        <div class="col-md-6">{{ ui.input('asset_number', 'Asset number', values.asset_number|default(''), errors) }}</div>
+        <div class="col-md-6">{{ ui.input('serial_number', 'Serial number', values.serial_number|default(''), errors) }}</div>
+        <div class="col-md-6">{{ ui.input('purchase_date', 'Purchase date', values.purchase_date|default(''), errors, 'date') }}</div>
+        {% if not item %}
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label class="form-label" for="ward_id">Ward</label>
+                <select class="form-select{{ errors.ward_id is defined ? ' is-invalid' }}" id="ward_id" name="ward_id">
+                    <option value="">Choose…</option>
+                    {% for w in wards %}<option value="{{ w.id }}"{{ values.ward_id|default(0) == w.id ? ' selected' }}>{{ w.name }}</option>{% endfor %}
+                </select>
+                {% if errors.ward_id is defined %}<div class="invalid-feedback">{{ errors.ward_id }}</div>{% endif %}
+            </div>
+        </div>
+        <div class="col-md-6">{{ ui.select('status', 'Status', statuses, values.status|default(''), errors) }}</div>
+        {% endif %}
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-primary">Save</button>
+        <a class="btn btn-outline-secondary" href="{{ base }}/{{ item ? 'equipment/' ~ item.id : '' }}">Cancel</a>
+    </div>
+</form>
+{% endblock %}

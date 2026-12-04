@@ -1,0 +1,123 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as ui %}
+{% block title %}{{ item.name }}{% endblock %}
+{% block content %}
+<a href="{{ base }}/">← Equipment</a>
+<div class="d-flex justify-content-between align-items-start gap-2 my-2">
+    <h1 class="h4 mb-0">{{ item.name }} {{ ui.badge(item.status, statuses[item.status]) }}</h1>
+    {% if can('equipment.manage') %}<a class="btn btn-outline-secondary" href="{{ base }}/equipment/{{ item.id }}/edit">Edit</a>{% endif %}
+</div>
+<div class="card card-body mb-3">
+    <dl class="row mb-0">
+        {% for label, value in {'Asset number': item.asset_number, 'Serial number': item.serial_number, 'Category': item.category, 'Make': item.make, 'Model': item.model, 'Ward': item.ward, 'Purchase date': item.purchase_date} %}
+        <dt class="col-sm-3">{{ label }}</dt><dd class="col-sm-9">{{ value ?: '—' }}</dd>
+        {% endfor %}
+    </dl>
+</div>
+
+<div class="row g-3 mb-3">
+    {% if can('equipment.manage') %}
+    <div class="col-md-6">
+        <form method="post" action="{{ base }}/equipment/{{ item.id }}/transfer" class="card card-body h-100">
+            <input type="hidden" name="_csrf" value="{{ csrf }}">
+            <h2 class="h6">Transfer to another ward</h2>
+            <select class="form-select mb-2" name="ward_id" aria-label="New ward" required><option value="">Choose ward…</option>
+                {% for w in wards %}{% if w.id != item.ward_id %}<option value="{{ w.id }}">{{ w.name }}</option>{% endif %}{% endfor %}
+            </select>
+            <input class="form-control mb-2" name="note" maxlength="500" placeholder="Note (optional)" aria-label="Note">
+            <button class="btn btn-primary">Transfer</button>
+        </form>
+    </div>
+    {% endif %}
+    {% if can('equipment.status') and (can('equipment.manage') or item.status != 'retired') %}
+    <div class="col-md-6">
+        <form method="post" action="{{ base }}/equipment/{{ item.id }}/status" class="card card-body h-100">
+            <input type="hidden" name="_csrf" value="{{ csrf }}">
+            <h2 class="h6">Update status</h2>
+            <select class="form-select mb-2" name="status" aria-label="New status" required><option value="">Choose status…</option>
+                {% for key, text in statuses %}{% if key != item.status and (key != 'retired' or can('equipment.manage')) %}<option value="{{ key }}">{{ text }}</option>{% endif %}{% endfor %}
+            </select>
+            <input class="form-control mb-2" name="note" maxlength="500" placeholder="Note (optional)" aria-label="Note">
+            <button class="btn btn-primary">Update status</button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+
+<h2 class="h5">Maintenance and calibration</h2>
+<div class="row g-3 mb-3">
+    {% for type, label in types %}
+    {% set plan = plans[type] %}
+    <div class="col-md-6">
+        <div class="card card-body h-100">
+            <h3 class="h6">{{ label }} {% if plan %}{{ ui.due(plan.state) }}{% endif %}</h3>
+            <p>{% if plan %}Every {{ plan.interval_months }} month{{ plan.interval_months == 1 ? '' : 's' }} · next due <strong>{{ plan.next_due|day }}</strong>{% else %}No schedule set.{% endif %}</p>
+            {% if can('maintenance.manage') and item.status != 'retired' %}
+            <a class="btn btn-primary mb-3" href="{{ base }}/equipment/{{ item.id }}/maintenance?type={{ type }}">Record {{ label|lower }}</a>
+            <form method="post" action="{{ base }}/equipment/{{ item.id }}/schedule" class="mt-auto">
+                <input type="hidden" name="_csrf" value="{{ csrf }}">
+                <input type="hidden" name="type" value="{{ type }}">
+                <label class="form-label" for="{{ type }}-months">Interval in months</label>
+                <input class="form-control mb-2" type="number" id="{{ type }}-months" name="interval_months" min="1" max="120" inputmode="numeric" value="{{ plan ? plan.interval_months }}">
+                <label class="form-label" for="{{ type }}-due">Next due (blank: calculate)</label>
+                <input class="form-control mb-2" type="date" id="{{ type }}-due" name="next_due" value="{{ plan ? plan.next_due }}">
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-outline-secondary">Save schedule</button>
+                    {% if plan %}<button class="btn btn-outline-danger" name="remove" value="1">Remove</button>{% endif %}
+                </div>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% if records %}
+<ul class="list-group mb-3">
+    {% for r in records %}
+    <li class="list-group-item">
+        <div><strong>{{ types[r.type] }}</strong> · {{ r.done_on|day }} · <span class="badge text-bg-{{ {passed: 'success', remarks: 'warning', failed: 'danger'}[r.result] }}">{{ results[r.result] }}</span></div>
+        <div style="white-space: pre-line">{{ r.work }}</div>
+        {% if r.parts %}<div class="small">Parts used: {% for p in r.parts %}{{ p.quantity }} × {{ p.name }}{{ loop.last ? '' : ', ' }}{% endfor %}</div>{% endif %}
+        <div class="small text-body-secondary">By {{ r.performed_by }}{% if r.next_due %} · next due then set to {{ r.next_due|day }}{% endif %}</div>
+    </li>
+    {% endfor %}
+</ul>
+{% endif %}
+
+{% if can('contracts.view') %}
+<div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+    <h2 class="h5 mb-0">Warranty and contracts</h2>
+    {% if can('contracts.manage') and item.status != 'retired' %}<a class="btn btn-outline-secondary" href="{{ base }}/contracts/new?equipment={{ item.id }}">Add</a>{% endif %}
+</div>
+<div class="list-group mb-3">
+    {% for c in contracts %}
+    <a class="list-group-item list-group-item-action" href="{{ base }}/contracts/{{ c.id }}">
+        <strong>{{ contract_types[c.type] }}</strong> · {{ c.vendor }} {{ ui.contract(c.state, contract_states[c.state]) }}
+        <div class="small text-body-secondary">{{ c.start_date|day }} to {{ c.expiry_date|day }}</div>
+    </a>
+    {% else %}
+    <div class="list-group-item text-body-secondary">None recorded.</div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if parts %}
+<h2 class="h5">Compatible spare parts</h2>
+<div class="list-group mb-3">
+    {% for p in parts %}
+    <a class="list-group-item list-group-item-action" href="{{ base }}/parts/{{ p.id }}">{{ p.name }} <span class="small text-body-secondary">{{ p.part_number }} · {{ p.quantity }} in stock</span></a>
+    {% endfor %}
+</div>
+{% endif %}
+
+<h2 class="h5">History</h2>
+<ul class="list-group">
+    {% for h in history %}
+    <li class="list-group-item">
+        <div>{{ h.detail }}</div>
+        {% if h.note %}<div>{{ h.note }}</div>{% endif %}
+        <div class="small text-body-secondary">{{ h.created_at|localtime }} · {{ h.user_name }}</div>
+    </li>
+    {% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'layout.twig' %}
+{% block title %}Maintenance{% endblock %}
+{% block content %}
+<h1 class="h4">Maintenance and calibration</h1>
+
+{% for group in [{title: 'Overdue', rows: overdue, color: 'danger'}, {title: 'Due in the next ' ~ reminder_days ~ ' days', rows: due, color: 'warning'}] %}
+<h2 class="h5 mt-3">{{ group.title }} <span class="badge text-bg-{{ group.color }}">{{ group.rows|length }}</span></h2>
+<div class="list-group">
+    {% for r in group.rows %}
+    <a class="list-group-item list-group-item-action py-3" href="{{ base }}/equipment/{{ r.equipment_id }}">
+        <strong>{{ r.name }}</strong> · {{ types[r.type] }}
+        <div class="small text-body-secondary">Due {{ r.next_due|day }} · {{ r.asset_number }} · {{ r.ward }}</div>
+    </a>
+    {% else %}
+    <div class="list-group-item text-body-secondary">Nothing.</div>
+    {% endfor %}
+</div>
+{% endfor %}
+
+<div class="d-flex justify-content-between align-items-center gap-2 mt-4 mb-2" id="calendar">
+    <a class="btn btn-outline-secondary" href="{{ base }}/maintenance?month={{ previous }}#calendar" aria-label="Previous month">←</a>
+    <h2 class="h5 mb-0">{{ title }}</h2>
+    <a class="btn btn-outline-secondary" href="{{ base }}/maintenance?month={{ next }}#calendar" aria-label="Next month">→</a>
+</div>
+{# A 7-column grid from tablet width up; on phones, a list of only the days that have something due. #}
+<div class="calendar">
+    {% for name in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] %}<div class="calendar-head">{{ name }}</div>{% endfor %}
+    {% for i in 0..6 %}{% if i < blanks %}<div class="calendar-blank"></div>{% endif %}{% endfor %}
+    {% for day in days %}
+    <div class="calendar-day{{ day.items ? '' : ' empty' }}{{ day.today ? ' today' }}">
+        <div class="calendar-number"><span class="d-none d-md-inline">{{ day.number }}</span><span class="d-md-none">{{ day.label }}</span></div>
+        {% for r in day.items %}
+        <a class="d-block small rounded px-1 mb-1 text-decoration-none text-bg-{{ {overdue: 'danger', due: 'warning', ok: 'secondary'}[r.state] }}"
+           href="{{ base }}/equipment/{{ r.equipment_id }}">{{ types[r.type] }}: {{ r.name }} ({{ r.asset_number }})</a>
+        {% endfor %}
+    </div>
+    {% endfor %}
+</div>
+{% if days|filter(d => d.items)|length == 0 %}<p class="text-body-secondary d-md-none">Nothing due this month.</p>{% endif %}
+<p class="small text-body-secondary mt-2">The calendar shows the next due date of each schedule.</p>
+{% endblock %}

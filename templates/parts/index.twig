@@ -1,0 +1,40 @@
+{% extends 'layout.twig' %}
+{% block title %}Spare parts{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h4 mb-0">Spare parts</h1>
+    {% if can('parts.manage') %}<a class="btn btn-primary" href="{{ base }}/parts/new">Add part</a>{% endif %}
+</div>
+{% if low_stock_count() and not low %}
+<div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <span>{{ low_stock_count() }} part{{ low_stock_count() == 1 ? ' is' : 's are' }} below minimum stock.</span>
+    <a class="btn btn-sm btn-outline-secondary" href="{{ base }}/parts?low=1">Show them</a>
+</div>
+{% endif %}
+<form method="get" action="{{ base }}/parts" class="row g-2 mb-3 align-items-center"
+      hx-get="{{ base }}/parts" hx-target="#results" hx-select="#results" hx-swap="outerHTML" hx-push-url="true"
+      hx-trigger="change, input changed delay:400ms from:#q, submit">
+    <div class="col-12 col-md"><input class="form-control" type="search" id="q" name="q" value="{{ q }}" placeholder="Name, part number or equipment model" aria-label="Search"></div>
+    <div class="col-auto"><div class="form-check">
+        <input class="form-check-input" type="checkbox" id="low" name="low" value="1"{{ low ? ' checked' }}>
+        <label class="form-check-label" for="low">Low stock only</label>
+    </div></div>
+    <div class="col-auto"><button class="btn btn-outline-secondary">Search</button></div>
+</form>
+<div id="results">
+    <div class="list-group">
+        {% for p in parts %}
+        <a class="list-group-item list-group-item-action py-3" href="{{ base }}/parts/{{ p.id }}">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <strong>{{ p.name }}</strong>
+                {% if not p.active %}<span class="badge text-bg-secondary">Discontinued</span>
+                {% elseif p.quantity < p.min_quantity %}<span class="badge text-bg-warning">Low stock</span>{% endif %}
+            </div>
+            <div class="small text-body-secondary">{{ p.part_number }} · {{ p.quantity }} in stock · minimum {{ p.min_quantity }}{% if p.location %} · {{ p.location }}{% endif %}</div>
+        </a>
+        {% else %}
+        <div class="list-group-item text-body-secondary">No spare parts found.</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

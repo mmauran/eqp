@@ -1,0 +1,16 @@
+{% extends 'layout.twig' %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-sm-8 col-md-5 col-lg-4">
+    <h1 class="h4 mb-3">Equipment Inventory</h1>
+    {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" action="{{ base }}/login" class="card card-body">
+        <input type="hidden" name="_csrf" value="{{ csrf }}">
+        <label class="form-label" for="username">Username</label>
+        <input class="form-control mb-3" type="text" id="username" name="username" value="{{ username }}" autocapitalize="none" spellcheck="false" autocomplete="username" required autofocus>
+        <label class="form-label" for="password">Password</label>
+        <input class="form-control mb-3" type="password" id="password" name="password" autocomplete="current-password" required>
+        <button class="btn btn-primary">Sign in</button>
+    </form>
+</div></div>
+{% endblock %}

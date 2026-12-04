@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="htmx-config" content='{"allowEval":false,"includeIndicatorStyles":false}'>
+    <title>{% block title %}Equipment{% endblock %} · Equipment Inventory</title>
+    <meta name="color-scheme" content="light dark">
+    <script src="{{ base }}/assets/theme.js"></script>
+    <link rel="stylesheet" href="{{ base }}/assets/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ base }}/assets/app.css">
+</head>
+<body>
+{% if user %}
+<nav class="navbar navbar-expand-lg bg-body-tertiary border-bottom">
+    <div class="container">
+        <a class="navbar-brand" href="{{ base }}/">Equipment Inventory</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-label="Menu"><span class="navbar-toggler-icon"></span></button>
+        <div class="collapse navbar-collapse" id="nav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link justify-content-start" href="{{ base }}/">Equipment</a></li>
+                {% if can('maintenance.view') %}{% set nav_due = can('maintenance.manage') ? due_counts() : null %}<li class="nav-item"><a class="nav-link justify-content-start gap-2" href="{{ base }}/maintenance">Maintenance{% if nav_due and (nav_due.overdue or nav_due.due) %} <span class="badge text-bg-{{ nav_due.overdue ? 'danger' : 'warning' }}" title="{{ nav_due.overdue }} overdue, {{ nav_due.due }} due soon">{{ nav_due.overdue + nav_due.due }}</span>{% endif %}</a></li>{% endif %}
+                {% if can('contracts.view') %}{% set nav_expiry = can('contracts.manage') ? contract_counts() : null %}<li class="nav-item"><a class="nav-link justify-content-start gap-2" href="{{ base }}/contracts">Contracts{% if nav_expiry and (nav_expiry.expired or nav_expiry.expiring) %} <span class="badge text-bg-{{ nav_expiry.expired ? 'danger' : 'warning' }}" title="{{ nav_expiry.expired }} expired, {{ nav_expiry.expiring }} expiring">{{ nav_expiry.expired + nav_expiry.expiring }}</span>{% endif %}</a></li>{% endif %}
+                {% if can('parts.view') %}<li class="nav-item"><a class="nav-link justify-content-start gap-2" href="{{ base }}/parts">Spare parts{% if can('parts.manage') and low_stock_count() %} <span class="badge text-bg-warning">{{ low_stock_count() }} low</span>{% endif %}</a></li>{% endif %}
+                {% if can('users.manage') %}
+                <li class="nav-item dropdown">
+                    <button type="button" class="nav-link dropdown-toggle justify-content-start" data-bs-toggle="dropdown" aria-expanded="false">Admin</button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item py-2" href="{{ base }}/users">Users</a></li>
+                        <li><a class="dropdown-item py-2" href="{{ base }}/settings">Settings</a></li>
+                        <li><a class="dropdown-item py-2" href="{{ base }}/audit">Audit log</a></li>
+                    </ul>
+                </li>
+                {% endif %}
+            </ul>
+            <div class="dropdown">
+                <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">{{ user.name }}</button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><span class="dropdown-item-text small text-body-secondary">{{ roles[user.role] }}</span></li>
+                    <li><a class="dropdown-item py-2" href="{{ base }}/password">Change password</a></li>
+                    <li><button type="button" class="dropdown-item py-2" data-theme-toggle>Dark mode</button></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><form method="post" action="{{ base }}/logout"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="dropdown-item py-2">Log out</button></form></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+{% endif %}
+<main class="container py-3">
+    {% if not user %}<div class="text-end mb-2"><button type="button" class="btn btn-sm btn-outline-secondary" data-theme-toggle>Dark mode</button></div>{% endif %}
+    {% if flash %}<div class="alert alert-info" role="status">{{ flash }}</div>{% endif %}
+    {% block content %}{% endblock %}
+</main>
+<script src="{{ base }}/assets/bootstrap.bundle.min.js"></script>
+<script src="{{ base }}/assets/htmx.min.js"></script>
+</body>
+</html>

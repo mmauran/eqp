@@ -1,0 +1,31 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as ui %}
+{% block title %}{{ contract ? 'Edit contract' : 'Add warranty or contract' }}{% endblock %}
+{% block content %}
+<h1 class="h4">{{ contract ? 'Edit contract' : 'Add warranty or contract' }}</h1>
+{% if item %}<p>For {{ item.name }} ({{ item.asset_number }}). More equipment can be added after saving.</p>{% endif %}
+<form method="post" action="{{ base }}/contracts/{{ contract ? contract.id ~ '/edit' : 'new' }}" class="card card-body" novalidate>
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    {% if item %}<input type="hidden" name="equipment_id" value="{{ item.id }}">{% endif %}
+    <div class="row">
+        <div class="col-md-6">{{ ui.select('type', 'Type', types, values.type|default(''), errors) }}</div>
+        <div class="col-md-6">{{ ui.input('vendor', 'Vendor', values.vendor|default(''), errors) }}</div>
+        <div class="col-md-6">{{ ui.input('start_date', 'Start date', values.start_date|default(''), errors, 'date') }}</div>
+        <div class="col-md-6">{{ ui.input('expiry_date', 'Expiry date', values.expiry_date|default(''), errors, 'date') }}</div>
+        <div class="col-md-6">{{ ui.input('cost', 'Cost (optional)', values.cost|default(''), errors, 'text', 'inputmode="decimal"') }}</div>
+        <div class="col-md-6">{{ ui.input('reference', 'Contract number (optional)', values.reference|default(''), errors) }}</div>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="notes">Notes (optional)</label>
+        <textarea class="form-control{{ errors.notes is defined ? ' is-invalid' }}" id="notes" name="notes" rows="3" maxlength="2000">{{ values.notes|default('') }}</textarea>
+        {% if errors.notes is defined %}<div class="invalid-feedback">{{ errors.notes }}</div>{% endif %}
+    </div>
+    {% if contract %}
+    <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" id="closed" name="closed" value="1"{{ values.closed ? ' checked' }}>
+        <label class="form-check-label" for="closed">Renewed or ended: stop alerts for this one</label>
+    </div>
+    {% endif %}
+    <div class="d-flex gap-2"><button class="btn btn-primary">Save</button><a class="btn btn-outline-secondary" href="{{ base }}/contracts{{ contract ? '/' ~ contract.id }}">Cancel</a></div>
+</form>
+{% endblock %}

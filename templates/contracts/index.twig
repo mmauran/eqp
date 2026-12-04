@@ -1,0 +1,25 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as ui %}
+{% block title %}Contracts{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+    <h1 class="h4 mb-0">Warranties and contracts</h1>
+    {% if can('contracts.manage') %}<a class="btn btn-primary" href="{{ base }}/contracts/new">Add</a>{% endif %}
+</div>
+<p class="small text-body-secondary">“Expiring soon” means within {{ reminder_days }} days.</p>
+{% for key, rows in groups %}
+{% if rows or key in ['expired', 'expiring'] %}
+<h2 class="h5 mt-3">{{ states[key] }} {{ ui.contract(key, rows|length) }}</h2>
+<div class="list-group">
+    {% for c in rows %}
+    <a class="list-group-item list-group-item-action py-3" href="{{ base }}/contracts/{{ c.id }}">
+        <strong>{{ c.vendor }}</strong> · {{ types[c.type] }}
+        <div class="small text-body-secondary">Expires {{ c.expiry_date|day }}{% if c.reference %} · {{ c.reference }}{% endif %} · {{ c.items }} item{{ c.items == 1 ? '' : 's' }}</div>
+    </a>
+    {% else %}
+    <div class="list-group-item text-body-secondary">Nothing.</div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endfor %}
+{% endblock %}

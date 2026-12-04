@@ -1,0 +1,21 @@
+/* Touch-sized controls; long values wrap so pages never scroll sideways. */
+body { overflow-wrap: break-word; }
+/* Long values wrap anywhere; buttons and menu words never split. */
+dd, .list-group-item, h1 { overflow-wrap: anywhere; min-width: 0; }
+.btn, .nav-link, .navbar-brand, .badge { overflow-wrap: normal; white-space: nowrap; flex-shrink: 0; }
+.btn, .form-control, .form-select, .nav-link, .page-link { min-height: 44px; }
+.btn, .nav-link, .page-link { display: inline-flex; align-items: center; justify-content: center; }
+dt { font-weight: 600; }
+[data-bs-theme="dark"] .btn-outline-secondary { --bs-btn-color: #dee2e6; --bs-btn-border-color: #6c757d; }
+
+/* Maintenance calendar: a list on phones, a month grid from 768px. */
+.calendar-head, .calendar-blank, .calendar-day.empty { display: none; }
+.calendar-day { border: 1px solid var(--bs-border-color); border-radius: .375rem; padding: .5rem; margin-bottom: .5rem; }
+.calendar-day.today { border-color: var(--bs-primary); border-width: 2px; }
+.calendar-number { font-weight: 600; }
+@media (min-width: 768px) {
+    .calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+    .calendar-head { display: block; text-align: center; font-weight: 600; }
+    .calendar-blank, .calendar-day.empty { display: block; }
+    .calendar-day { margin: 0; min-height: 6rem; overflow-wrap: anywhere; }
+}
