@@ -145,7 +145,7 @@ final class App
             ['GET',  '/users/(\d+)', $admin->userForm(...), 'users.manage'],
             ['POST', '/users/(\d+)', $admin->saveUser(...), 'users.manage'],
             ['GET',  '/settings', $admin->settings(...), 'settings.manage'],
-            ['POST', '/settings/(wards|categories)', $admin->saveSetting(...), 'settings.manage'],
+            ['POST', '/settings/(wards)', $admin->saveSetting(...), 'settings.manage'],
             ['GET',  '/audit', $admin->audit(...), 'audit.view'],
         ];
 

@@ -14,7 +14,7 @@ Commands inside the container:
     run php bin/create-admin.php username "Your Name"
     run php tests/run.php
 
-First sign in, add wards and categories under Settings, then users and equipment.
+First sign in, add wards under Settings, then users and equipment.
 
 ## Progress
 
@@ -29,7 +29,8 @@ First sign in, add wards and categories under Settings, then users and equipment
 
 - Statuses: In service, Under repair, Out of service, Retired. Equipment is retired, never deleted.
 - Biomedical "update condition" means changing status; only Admin/Store keeper can retire or restore.
-- Required equipment fields: name, category, asset number (unique), ward, status.
+- Required equipment fields: name, asset number (unique), ward, status.
+- Equipment has no category (dropped on request, although FR-02 and FR-04 list it).
 - Each ward staff account belongs to one ward.
 - Automatic logout after 30 minutes idle; 5 failed logins lock the account for 15 minutes.
 - Spare part compatibility is by equipment make + model. Low stock means below the minimum.

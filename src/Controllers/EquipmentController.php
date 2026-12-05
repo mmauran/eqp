@@ -18,9 +18,9 @@ final class EquipmentController
         'retired' => 'Retired',
     ];
     private const PER_PAGE = 25;
-    private const SELECT = 'SELECT e.*, w.name AS ward, c.name AS category,
+    private const SELECT = 'SELECT e.*, w.name AS ward,
         (SELECT MIN(p.next_due) FROM maintenance_plans p WHERE p.equipment_id = e.id) AS next_due FROM equipment e
-        JOIN wards w ON w.id = e.ward_id JOIN categories c ON c.id = e.category_id';
+        JOIN wards w ON w.id = e.ward_id';
 
     public function __construct(private readonly App $app)
     {
@@ -30,7 +30,7 @@ final class EquipmentController
     {
         $app = $this->app;
         $filters = [];
-        foreach (['ward', 'category', 'status', 'q'] as $key) {
+        foreach (['ward', 'status', 'q'] as $key) {
             $filters[$key] = $app->str($key, true);
         }
         $where = [];
@@ -42,10 +42,6 @@ final class EquipmentController
         } elseif (ctype_digit($filters['ward'])) {
             $where[] = 'e.ward_id = ?';
             $params[] = $filters['ward'];
-        }
-        if (ctype_digit($filters['category'])) {
-            $where[] = 'e.category_id = ?';
-            $params[] = $filters['category'];
         }
         if (isset(self::STATUSES[$filters['status']])) {
             $where[] = 'e.status = ?';
@@ -158,7 +154,7 @@ final class EquipmentController
         if ($changes) {
             $this->app->db->transaction(function () use ($item, $data, $changes) {
                 $this->app->db->update('equipment', $item['id'], $data);
-                $this->history($item['id'], 'edited', 'Details edited: ' . str_replace(['category_id', '_'], ['category', ' '], implode(', ', array_keys($changes))));
+                $this->history($item['id'], 'edited', 'Details edited: ' . str_replace('_', ' ', implode(', ', array_keys($changes))));
                 $this->app->audit('update', 'equipment', $item['id'], $changes);
             });
         }
@@ -224,7 +220,6 @@ final class EquipmentController
         foreach (['name', 'make', 'model', 'serial_number', 'asset_number'] as $key) {
             $data[$key] = $this->app->str($key);
         }
-        $data['category_id'] = (int)$this->app->str('category_id');
         $data['purchase_date'] = $this->app->str('purchase_date') ?: null;
         return $data;
     }
@@ -244,9 +239,6 @@ final class EquipmentController
         }
         if ($this->app->db->one('SELECT 1 FROM equipment WHERE asset_number = ? AND id <> ?', [$data['asset_number'], $id ?? 0])) {
             $errors['asset_number'] = 'Another item already has this asset number.';
-        }
-        if (!$this->app->db->one('SELECT 1 FROM categories WHERE id = ?', [$data['category_id']])) {
-            $errors['category_id'] = 'Choose a category.';
         }
         $date = $data['purchase_date'];
         if ($date !== null) {
@@ -270,7 +262,6 @@ final class EquipmentController
     {
         return [
             'wards' => $this->app->db->all('SELECT * FROM wards ORDER BY name'),
-            'categories' => $this->app->db->all('SELECT * FROM categories ORDER BY name'),
         ];
     }
 }

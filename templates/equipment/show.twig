@@ -9,7 +9,7 @@
 </div>
 <div class="card card-body mb-3">
     <dl class="row mb-0">
-        {% for label, value in {'Asset number': item.asset_number, 'Serial number': item.serial_number, 'Category': item.category, 'Make': item.make, 'Model': item.model, 'Ward': item.ward, 'Purchase date': item.purchase_date} %}
+        {% for label, value in {'Asset number': item.asset_number, 'Serial number': item.serial_number, 'Make': item.make, 'Model': item.model, 'Ward': item.ward, 'Purchase date': item.purchase_date} %}
         <dt class="col-sm-3">{{ label }}</dt><dd class="col-sm-9">{{ value ?: '—' }}</dd>
         {% endfor %}
     </dl>

@@ -37,12 +37,11 @@ function signIn(string $username, string $password = 'password-123'): array
 
 $icu = $db->insert('wards', ['name' => 'ICU']);
 $er = $db->insert('wards', ['name' => 'Emergency']);
-$cat = $db->insert('categories', ['name' => 'Monitors']);
 $hash = password_hash('password-123', PASSWORD_DEFAULT);
 foreach (['admin' => null, 'store' => null, 'biomed' => null, 'ward' => $icu] as $role => $ward) {
     $db->insert('users', ['name' => ucfirst($role), 'username' => $role, 'password_hash' => $hash, 'role' => $role, 'ward_id' => $ward]);
 }
-$item = ['name' => 'Patient monitor', 'category_id' => (string)$cat, 'asset_number' => 'A-1', 'serial_number' => 'SN-100',
+$item = ['name' => 'Patient monitor', 'asset_number' => 'A-1', 'serial_number' => 'SN-100',
     'ward_id' => (string)$icu, 'status' => 'in_service', 'purchase_date' => '2025-01-15'];
 
 $anon = [];

@@ -96,11 +96,10 @@ final class AdminController
     {
         return $this->app->view('admin/settings.twig', ['reminder_days' => $this->app->maintenance->reminderDays(), 'contract_reminder_days' => $this->app->contracts->reminderDays(), 'groups' => [
             'wards' => ['title' => 'Wards', 'rows' => $this->app->db->all('SELECT * FROM wards ORDER BY name')],
-            'categories' => ['title' => 'Equipment categories', 'rows' => $this->app->db->all('SELECT * FROM categories ORDER BY name')],
         ]]);
     }
 
-    /** Add (no id) or rename. The table name is limited to two values by the route pattern. */
+    /** Add (no id) or rename. The table name is limited by the route pattern. */
     public function saveSetting(string $table): Response
     {
         $db = $this->app->db;
@@ -112,13 +111,12 @@ final class AdminController
         if ($db->one("SELECT 1 FROM $table WHERE name = ? AND id <> ?", [$name, $id])) {
             return $this->app->redirect('/settings', "“{$name}” already exists.");
         }
-        $entity = $table === 'wards' ? 'ward' : 'category';
         if ($id === 0) {
-            $this->app->audit('create', $entity, $db->insert($table, ['name' => $name]), ['name' => [null, $name]]);
+            $this->app->audit('create', 'ward', $db->insert($table, ['name' => $name]), ['name' => [null, $name]]);
         } else {
             $old = $db->one("SELECT * FROM $table WHERE id = ?", [$id]) ?? throw new HttpError(404, 'Not found.');
             $db->update($table, $id, ['name' => $name]);
-            $this->app->audit('update', $entity, $id, App::diff($old, ['name' => $name]));
+            $this->app->audit('update', 'ward', $id, App::diff($old, ['name' => $name]));
         }
         return $this->app->redirect('/settings', 'Saved.');
     }
